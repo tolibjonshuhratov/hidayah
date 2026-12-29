@@ -111,7 +111,7 @@ const V = {
     <div><p>${C.NAMES[p.k]}gacha</p><div class="count" id="count">${left(p.left)}</div><p>${p.tom ? 'Ertaga' : 'Bugun'} soat ${C.hm(p.at)}</p></div>
     <div class="line" aria-hidden="true"><u></u><b style="width:${pc(n.min)}"></b>${C.PR.map(k => `<i style="left:${pc(t[k])}"></i>`).join('')}<em style="left:${pc(n.min)}"></em><span style="left:0">00:00</span><span style="right:0">24:00</span></div></section>
     <section class="pr" aria-label="Bugungi namoz vaqtlari">${C.PR.map(k => `<div class="${!p.tom && k === p.k ? 'next' : t[k] <= n.min ? 'past' : ''}">${C.NAMES[k]}<time>${t[k] === undefined ? '—' : C.hm(t[k])}</time></div>`).join('')}</section>
-    <div class="wrap stack">${perm !== 'granted' ? '<div class="note"><span class="grow">Namoz va ishlaringiz vaqtida eslatishim uchun bildirishnomani yoqing.</span><button class="pri" data-a="push">Yoqish</button></div>' : ''}${!installed() ? `<div class="note"><span class="grow">HIDAYAH ${DEV[device()]} ilova bo‘lib o‘rnatiladi.</span><button data-a="install">O‘rnatish</button></div>` : ''}
+    <div class="wrap stack">${perm !== 'granted' ? '<div class="note"><span class="grow">Namoz va ishlaringiz vaqtida eslatishim uchun bildirishnomani yoqing.</span><button class="pri" data-a="push">Yoqish</button></div>' : ''}${!installed() ? `<div class="note"><span class="grow">${desk() ? `HIDAYAH’ning ${DEVN[device()]} dasturi bor. U yopiq oynada ham eslatadi.` : `HIDAYAH ${DEV[device()]} ilova bo‘lib o‘rnatiladi.`}</span><button data-a="install">${desk() ? 'Yuklab olish' : 'O‘rnatish'}</button></div>` : ''}
     <div class="cols"><section><div class="row sp" style="margin-bottom:12px"><h2>Bugungi ishlar</h2><button data-a="add" data-d="${n.ymd}">Ish qo‘shish</button></div>${L || '<div class="empty">Bugunga ish yozilmagan. Birinchisini qo‘shing, vaqti kelganda eslataman.</div>'}</section>
     <section><h2 style="margin-bottom:12px">Qur’on</h2><div class="item"><div class="grow"><b>${last ? `${IDX[last.s - 1]?.[0] || ''}, ${last.a}-oyat` : 'Fotiha surasi'}</b><small>${last ? 'O‘qishda to‘xtagan joyingiz' : 'Boshidan boshlang'}</small></div><button data-go="sura-${last ? last.s + '-' + last.a : 1}">O‘qish</button></div><div class="item"><div class="grow"><b>${IDX[(au?.s || 36) - 1]?.[0] || ''} surasi</b><small>Mishary Alafasy${au ? ', ' + clock(au.t) + ' dan' : ''}</small></div><button data-a="play" data-s="${au?.s || 36}">Eshitish</button></div></section></div></div>`;
   },
@@ -145,7 +145,7 @@ const V = {
   sozlama() {
     const o = S(), P = 'Notification' in window ? Notification.permission : 'no';
     return `<div class="wrap"><h1 style="margin-bottom:22px">Sozlama</h1><div class="cols"><section class="stack"><h2>Hisob</h2>${user ? `<div class="note"><span class="grow"><b>${esc(user)}</b><br><small>Belgilaganlaringiz barcha qurilmalaringizda bir xil</small></span><button data-a="logout">Chiqish</button></div>` : `<p>Hisob oching: jadval, yoqtirgan suralar va sozlamalar sayt, telefon va kompyuterda bir xil bo‘ladi.</p><form id="auth" class="stack"><label><span>Login</span><input id="aname" name="name" autocomplete="username" autocapitalize="none" required minlength="3"></label><label><span>Parol (kamida 8 belgi)</span><input id="apass" name="pass" type="password" autocomplete="current-password" required minlength="8"></label><p class="bad" id="aerr" role="alert" hidden></p><div class="row"><button class="pri" value="login">Kirish</button><button value="signup">Hisob ochish</button></div></form>`}
-    <h2 style="margin-top:14px">Ilova</h2><div class="set"><span>${installed() ? 'O‘rnatilgan. Yangilanishlar o‘zi keladi.' : `Qurilmangiz: ${DEVN[device()]}`}</span>${installed() ? '' : '<button class="pri" data-a="install">O‘rnatish</button>'}</div><div class="set"><span>Ko‘rinish</span><div class="seg">${[['auto', 'Avto'], ['light', 'Oq'], ['dark', 'Qora']].map(([v, t]) => `<button data-a="theme" data-v="${v}" aria-pressed="${o.theme === v}">${t}</button>`).join('')}</div></div></section>
+    <h2 style="margin-top:14px">Ilova</h2><div class="set"><span>${desk() ? `${DEVN[device()]} uchun dastur` : installed() ? 'O‘rnatilgan. Yangilanishlar o‘zi keladi.' : `Qurilmangiz: ${DEVN[device()]}`}</span>${desk() || !installed() ? `<button class="pri" data-a="install">${desk() ? 'Yuklab olish' : 'O‘rnatish'}</button>` : ''}</div><div class="set"><span>Ko‘rinish</span><div class="seg">${[['auto', 'Avto'], ['light', 'Oq'], ['dark', 'Qora']].map(([v, t]) => `<button data-a="theme" data-v="${v}" aria-pressed="${o.theme === v}">${t}</button>`).join('')}</div></div></section>
     <section><h2 style="margin-bottom:14px">Namoz va ogohlantirish</h2><div class="set"><span>Shahar</span><select id="city" aria-label="Shahar">${Object.entries(C.CITIES).map(([k, c]) => `<option value="${k}" ${k === o.city ? 'selected' : ''}>${c[0]}</option>`).join('')}<option value="gps" ${o.city === 'gps' ? 'selected' : ''}>Joylashuvim</option></select></div>
     <div class="set"><span>Bildirishnoma</span>${P === 'granted' ? '<b>Yoqilgan</b>' : '<button class="pri" data-a="push">Yoqish</button>'}</div>${C.FARZ.map(k => `<label class="set">${C.NAMES[k]}<input type="checkbox" id="n-${k}" data-nk="${k}" ${o.notify[k] ? 'checked' : ''}></label>`).join('')}
     <div class="set"><span>Namozdan oldin ogohlantirish</span><select id="before" aria-label="Oldindan">${opts({ 0: 'Yo‘q', 5: '5 daqiqa', 10: '10 daqiqa', 15: '15 daqiqa', 30: '30 daqiqa' }, o.before)}</select></div><div class="set"><span>Namozga ajratiladigan vaqt</span><select id="gap" aria-label="Namoz davomiyligi">${opts({ 10: '10 daqiqa', 15: '15 daqiqa', 20: '20 daqiqa', 30: '30 daqiqa', 45: '45 daqiqa' }, o.gap)}</select></div>
@@ -198,17 +198,32 @@ dlg.addEventListener('submit', e => {
 /* ---- tilovat ---- */
 const clock = s => isFinite(s) ? `${s >= 3600 ? Math.floor(s / 3600) + ':' : ''}${C.pad(Math.floor(s / 60) % 60)}:${C.pad(Math.floor(s % 60))}` : '--:--';
 let ps = 0, rate = 1, rep = false, saved = 0;
-function play(s) {
-  if (ps === s) return audio.paused ? audio.play().catch(() => {}) : audio.pause();
-  const a = get('audio'); ps = s; audio.src = `https://server8.mp3quran.net/afs/${String(s).padStart(3, '0')}.mp3`; audio.playbackRate = rate; if (a?.s === s && a.t > 5) audio.addEventListener('loadedmetadata', () => { if (a.t < audio.duration - 5) audio.currentTime = a.t; }, { once: true });
-  audio.play().catch(() => {}); $('#player').hidden = false; document.body.classList.add('play');
-  $('#player').innerHTML = `<div class="row"><button class="ic" data-a="pp" aria-label="Oldingi sura">${ic('prev', 1)}</button><button class="ic pri" data-a="toggle" id="pb" aria-label="Ijro yoki pauza">${ic('pause')}</button><button class="ic" data-a="pn" aria-label="Keyingi sura">${ic('next', 1)}</button><div class="grow"><b>${IDX[s - 1][0]}</b><br><small id="pt">Yuklanmoqda</small></div><button data-a="rate" aria-label="Tezlik" style="padding:8px">${rate}×</button><button data-a="rep" aria-pressed="${rep}" style="padding:8px">Takror</button><button class="ic" data-a="stop" aria-label="Yopish">${ic('x')}</button></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Tilovat joyi">`;
-  if ('mediaSession' in navigator) { navigator.mediaSession.metadata = new MediaMetadata({ title: IDX[s - 1][0] + ' surasi', artist: 'Mishary Rashid Alafasy', album: 'HIDAYAH', artwork: [{ src: '/icons/512.png', sizes: '512x512', type: 'image/png' }] }); navigator.mediaSession.setActionHandler('nexttrack', () => play(ps % 114 + 1)); navigator.mediaSession.setActionHandler('previoustrack', () => play((ps + 112) % 114 + 1)); }
+const MS = navigator.mediaSession, step = n => play((ps + n + 113) % 114 + 1);
+/* Pleyerni tayyorlaydi, lekin chalmaydi: to'xtatilgan tilovat ham ekranda, Mac tepasida va blok ekranda qoladi. */
+function prep(s) {
+  const a = get('audio'), from = a?.s === s && a.t > 5 ? a.t : 0; ps = s;
+  audio.src = `https://server8.mp3quran.net/afs/${String(s).padStart(3, '0')}.mp3`; audio.defaultPlaybackRate = audio.playbackRate = rate;
+  audio.onloadedmetadata = () => { audio.onloadedmetadata = null; if (from && from < audio.duration - 5) audio.currentTime = from; pos(); };
+  $('#player').hidden = false; document.body.classList.add('play');
+  $('#player').innerHTML = `<div class="row"><button class="ic" data-a="pp" aria-label="Oldingi sura">${ic('prev', 1)}</button><button class="ic pri" data-a="toggle" id="pb" aria-label="Ijro yoki pauza">${ic('play', 1)}</button><button class="ic" data-a="pn" aria-label="Keyingi sura">${ic('next', 1)}</button><div class="grow"><b>${IDX[s - 1][0]}</b><br><small id="pt">${from ? clock(from) + ' da to‘xtagan' : 'Mishary Alafasy'}</small></div><button data-a="rate" aria-label="Tezlik" style="padding:8px">${rate}×</button><button data-a="rep" aria-pressed="${rep}" style="padding:8px">Takror</button><button class="ic" data-a="stop" aria-label="Yopish">${ic('x')}</button></div><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Tilovat joyi">`;
+  if (!MS) return;
+  MS.metadata = new MediaMetadata({ title: IDX[s - 1][0] + ' surasi', artist: 'Mishary Rashid Alafasy', album: 'HIDAYAH', artwork: [192, 512].map(n => ({ src: `/icons/${n}.png`, sizes: `${n}x${n}`, type: 'image/png' })) });
+  for (const [k, f] of Object.entries({ play: resume, pause: () => audio.pause(), stop: () => audio.pause(), nexttrack: () => step(1), previoustrack: () => step(-1), seekto: e => { audio.currentTime = e.seekTime; pos(); } })) try { MS.setActionHandler(k, f); } catch {}
 }
+function pos() { if (MS?.setPositionState && isFinite(audio.duration) && audio.duration > 0) try { MS.setPositionState({ duration: audio.duration, playbackRate: audio.playbackRate, position: Math.min(audio.currentTime, audio.duration) }); } catch {} }
+/* Uzoq to'xtab turgandan keyin ulanish uzilgan bo'lsa, o'sha joydan qayta yuklaydi. */
+function resume() {
+  if (!ps) return; if (audio.error) prep(ps);
+  return audio.play().catch(e => { if (e.name === 'NotAllowedError' || e.name === 'AbortError') return pbtn(); prep(ps); return audio.play().catch(() => pbtn()); });
+}
+function play(s) { if (ps === s) return audio.paused ? resume() : audio.pause(); if (ps && !audio.paused) audio.pause(); prep(s); return resume(); }
+/* Kompyuter dasturidagi tepa belgi menyusi shu orqali boshqaradi. */
+window.hidayahMedia = c => c === 'toggle' ? play(ps || get('audio')?.s || 36) : ps ? step(c === 'next' ? 1 : -1) : play(get('audio')?.s || 36);
 const pbtn = () => { if ($('#pb')) $('#pb').innerHTML = ic(audio.paused ? 'play' : 'pause', audio.paused); };
-audio.onplay = pbtn; audio.onpause = () => { pbtn(); if (ps && !audio.ended) put('audio', { s: ps, t: Math.floor(audio.currentTime) }); };
+audio.onplay = () => { pbtn(); if (MS) MS.playbackState = 'playing'; }; audio.onplaying = audio.onseeked = audio.onratechange = pos;
+audio.onpause = () => { pbtn(); if (MS) MS.playbackState = ps ? 'paused' : 'none'; pos(); if (ps && !audio.ended && audio.currentTime > 0) put('audio', { s: ps, t: Math.floor(audio.currentTime) }); };
 audio.ontimeupdate = () => { if (!ps) return; $('#pt').textContent = `${clock(audio.currentTime)} / ${clock(audio.duration)}`; if (audio.duration && document.activeElement !== $('#seek')) $('#seek').value = audio.currentTime / audio.duration * 1000; if (Date.now() - saved > 15e3 && audio.currentTime > 1) { saved = Date.now(); put('audio', { s: ps, t: Math.floor(audio.currentTime) }); } };
-audio.onended = () => { if (rep) { audio.currentTime = 0; audio.play(); } else { const n = ps % 114 + 1; play(n); } };
+audio.onended = () => { if (rep) { audio.currentTime = 0; audio.play(); } else step(1); };
 audio.onerror = () => { if (ps) $('#pt').textContent = 'Audio yuklanmadi. Internetni tekshiring.'; };
 
 /* ---- o'rnatish ---- */
@@ -218,7 +233,11 @@ const HOW = { ios: 'Safari’da pastdagi Ulashish tugmasini bosing, keyin «Bosh
 const DESK = /Electron\//.test(navigator.userAgent);
 const installed = () => DESK || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let prompt_; addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; }); addEventListener('appinstalled', () => { prompt_ = null; toast('O‘rnatildi', 'HIDAYAH endi ilovalaringiz orasida.'); });
-async function install() { if (prompt_) { prompt_.prompt(); await prompt_.userChoice; prompt_ = null; return; } dlg.innerHTML = `<div class="stack"><h2>${DEVN[device()]} uchun o‘rnatish</h2><p>${HOW[device()]}</p><div><button class="pri" data-a="close">Tushunarli</button></div></div>`; dlg.showModal(); }
+/* Mac va Windows'da haqiqiy dastur, telefonda bosh ekranga o'rnatish. */
+const FILE = { mac: 'HIDAYAH-Mac.dmg', win: 'HIDAYAH-Windows.exe' }, OPEN = { mac: ['Yuklangan HIDAYAH-Mac.dmg faylini oching.', 'HIDAYAH belgisini Applications papkasiga suring.', 'Applications ichidan HIDAYAH’ni oching. Mac to‘xtatsa, oynani yoping.', 'System Settings, Privacy & Security’ga kiring, pastda Open Anyway’ni bosing. Bu faqat bir marta kerak.'], win: ['Yuklangan HIDAYAH-Windows.exe faylini oching.', 'Ko‘k oyna chiqsa, More info, keyin Run anyway’ni bosing.', 'Dastur o‘zi o‘rnatiladi va ochiladi.'] };
+const desk = () => !DESK && FILE[device()];
+function getApp() { const d = device(); dlg.innerHTML = `<div class="stack"><h2>${DEVN[d]} dasturi</h2><a class="dl" href="https://github.com/tolibjonshuhratov/hidayah/releases/latest/download/${FILE[d]}">Yuklab olish (${d === 'mac' ? '214' : '115'} MB)</a><ol>${OPEN[d].map(x => `<li>${x}</li>`).join('')}</ol><p class="dim">Keyin dasturda hisobingizga kiring, jadval va suralaringiz chiqadi.</p><div><button data-a="close">Yopish</button></div></div>`; dlg.showModal(); }
+async function install() { if (desk()) return getApp(); if (prompt_) { prompt_.prompt(); await prompt_.userChoice; prompt_ = null; return; } dlg.innerHTML = `<div class="stack"><h2>${DEVN[device()]} uchun o‘rnatish</h2><p>${HOW[device()]}</p><div><button class="pri" data-a="close">Tushunarli</button></div></div>`; dlg.showModal(); }
 
 /* ---- tugmalar ---- */
 const A = {
@@ -226,7 +245,7 @@ const A = {
   del() { const k = 'task:' + dlg.dataset.id, old = get(k); put(k, null); dlg.close(); render(true); toast('O‘chirildi', old.title, ['Qaytarish', () => { put(k, old); render(true); }]); },
   use(b) { $('#th').value = b.dataset.v; $('#tf').requestSubmit(); }, done: b => { put(`done:${b.dataset.id}:${b.dataset.d}`, b.checked || null); b.closest('.item').classList.toggle('done', b.checked); },
   pick: b => { pick = b.dataset.d; cur = null; render(true); }, mon: b => { const [y, m] = C.parse(cur), n = y * 12 + m - 1 + +b.dataset.n; cur = `${Math.floor(n / 12)}-${C.pad(n % 12 + 1)}-01`; render(true); },
-  play: b => play(+b.dataset.s), toggle: () => play(ps), pn: () => play(ps % 114 + 1), pp: () => play((ps + 112) % 114 + 1), stop() { audio.pause(); ps = 0; audio.removeAttribute('src'); $('#player').hidden = true; document.body.classList.remove('play'); },
+  play: b => play(+b.dataset.s), toggle: () => play(ps), pn: () => step(1), pp: () => step(-1), stop() { put('audio', { s: ps, t: Math.floor(audio.currentTime) || get('audio')?.t || 0, off: true }); audio.pause(); ps = 0; if (MS) { MS.playbackState = 'none'; MS.metadata = null; } audio.removeAttribute('src'); $('#player').hidden = true; document.body.classList.remove('play'); },
   rate(b) { const r = [1, 1.25, 1.5, .75]; rate = r[(r.indexOf(rate) + 1) % 4]; audio.playbackRate = rate; b.textContent = rate + '×'; }, rep(b) { rep = !rep; b.setAttribute('aria-pressed', rep); },
   like(b) { const k = b.dataset.k, v = !get(k); put(k, v || null); b.innerHTML = ic('heart', v); if (b.closest('.sura')) b.setAttribute('aria-pressed', v); },
   async copy(b) { const s = +arg.split('-')[0], d = await data(s), n = +b.dataset.n; try { await navigator.clipboard.writeText(`${d.a[n]}\n\n${uz(d[S().trans === 'x' ? 'x' : 'm'][n])}\n(${IDX[s - 1][0]}, ${n + 1}-oyat)`); toast('Nusxa olindi', ''); } catch { toast('Nusxa olinmadi', ''); } },
@@ -253,13 +272,13 @@ document.addEventListener('submit', async e => {
 
 /* ---- boshlash ---- */
 (async () => {
-  theme(); try { IDX = await data('index'); } catch {} await render();
+  theme(); try { IDX = await data('index'); } catch {} await render(); { const a = get('audio'); if (a && !a.off && IDX.length) prep(a.s); }
   setInterval(() => { minute(); const c = $('#count'); if (c) c.textContent = left(nextP().left); }, 1000);
   await refresh(); if (view === 'bugun' || view === 'sozlama') { if (!main.contains(document.activeElement)) render(true); } sync();
   setInterval(() => { if (!document.hidden) sync(); }, 60e3); setInterval(refresh, 15 * 6e4);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh().then(() => { if (view === 'bugun') render(true); }); sync(); reg?.update().catch(() => {}); } });
   if ('serviceWorker' in navigator) {
-    let had = !!navigator.serviceWorker.controller; let fresh = false; const swap = () => { if (fresh && audio.paused && !dlg.open && !/INPUT|SELECT/.test(document.activeElement?.tagName)) location.reload(); };
+    let had = !!navigator.serviceWorker.controller; let fresh = false; const swap = () => { if (fresh && !document.hidden && audio.paused && !dlg.open && !/INPUT|SELECT/.test(document.activeElement?.tagName)) location.reload(); };
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (had) { fresh = true; swap(); setInterval(swap, 5000); } had = true; }); navigator.serviceWorker.addEventListener('message', e => e.data.go && go(e.data.go));
     try { await navigator.serviceWorker.register('/sw.js'); reg = await navigator.serviceWorker.ready; setInterval(() => reg.update().catch(() => {}), 30 * 6e4); if ('Notification' in window) await subscribe(); } catch (e) { console.warn('sw', e); }
   }

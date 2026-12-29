@@ -5,6 +5,8 @@ let win, tray, quitting = false;
 const own = u => { try { return new URL(u).origin === SITE; } catch { return false; } };
 const show = () => { win.show(); if (win.isMinimized()) win.restore(); win.focus(); };
 
+const media = c => win.webContents.executeJavaScript(`window.hidayahMedia?.('${c}')`, true).catch(() => {});
+
 function create() {
   const hidden = process.argv.includes('--hidden') || (MAC && app.getLoginItemSettings().wasOpenedAtLogin);
   win = new BrowserWindow({ width: 1200, height: 820, minWidth: 380, minHeight: 560, show: !hidden, backgroundColor: '#111111', title: 'HIDAYAH', icon: path.join(__dirname, 'icon.png'), autoHideMenuBar: true, webPreferences: { contextIsolation: true, sandbox: true, nodeIntegration: false, backgroundThrottling: false } });
@@ -21,7 +23,7 @@ function create() {
 function menus() {
   const login = { label: 'Kompyuter yonganda ishga tushsin', type: 'checkbox', checked: app.getLoginItemSettings({ args: ['--hidden'] }).openAtLogin, click: i => app.setLoginItemSettings({ openAtLogin: i.checked, args: ['--hidden'] }) };
   tray = new Tray(nativeImage.createFromPath(path.join(__dirname, 'tray.png')).resize({ width: 18, height: 18 })); tray.setToolTip('HIDAYAH');
-  tray.setContextMenu(Menu.buildFromTemplate([{ label: 'HIDAYAH’ni ochish', click: show }, login, { type: 'separator' }, { label: 'Butunlay yopish', click: () => app.quit() }]));
+  tray.setContextMenu(Menu.buildFromTemplate([{ label: 'HIDAYAH’ni ochish', click: show }, { type: 'separator' }, { label: 'Tilovat: davom yoki pauza', click: () => media('toggle') }, { label: 'Keyingi sura', click: () => media('next') }, { label: 'Oldingi sura', click: () => media('prev') }, { type: 'separator' }, login, { type: 'separator' }, { label: 'Butunlay yopish', click: () => app.quit() }]));
   if (!MAC) tray.on('click', show);
   Menu.setApplicationMenu(MAC ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'viewMenu' }, { role: 'windowMenu' }]) : null);
 }
