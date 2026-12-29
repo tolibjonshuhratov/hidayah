@@ -72,7 +72,10 @@ function minute() {
   const n = now(), abs = Math.floor(Date.now() / 6e4); if (abs === lastMin) return; const first = lastMin < 0; lastMin = abs; if (first) return;
   for (const e of C.events(tasks(), n.ymd, S(), boot.times, done)) if (e.min === n.min) {
     toast(e.title, e.body, null, true); chime();
-    if (!sub && reg && 'Notification' in window && Notification.permission === 'granted') reg.showNotification(e.title, { body: e.body, tag: e.tag, icon: '/icons/192.png', data: { url: e.url } });
+    if (!sub && reg && 'Notification' in window && Notification.permission === 'granted') {
+      const o = { body: e.body, tag: e.tag, icon: '/icons/192.png', data: { url: e.url } };
+      if (DESK) new Notification(e.title, o).onclick = () => { window.focus(); go(e.url.split('#')[1]); }; else reg.showNotification(e.title, o);
+    }
   }
   if (view === 'bugun') render(true);
 }
@@ -212,7 +215,8 @@ audio.onerror = () => { if (ps) $('#pt').textContent = 'Audio yuklanmadi. Intern
 const device = () => { const u = navigator.userAgent; return /iphone|ipad|ipod/i.test(u) || (/mac/i.test(u) && navigator.maxTouchPoints > 1) ? 'ios' : /android/i.test(u) ? 'android' : /mac/i.test(u) ? 'mac' : /win/i.test(u) ? 'win' : 'linux'; };
 const DEV = { ios: 'iPhone yoki iPad’ingizga', android: 'Android telefoningizga', mac: 'Mac’ingizga', win: 'Windows kompyuteringizga', linux: 'kompyuteringizga' }, DEVN = { ios: 'iPhone yoki iPad', android: 'Android', mac: 'Mac', win: 'Windows', linux: 'Linux' };
 const HOW = { ios: 'Safari’da pastdagi Ulashish tugmasini bosing, keyin «Bosh ekranga qo‘shish»ni tanlang.', android: 'Chrome menyusini (uch nuqta) oching va «Ilovani o‘rnatish»ni bosing.', mac: 'Safari’da Fayl menyusidan «Dock’ka qo‘shish»ni, Chrome’da manzil qatoridagi o‘rnatish belgisini bosing.', win: 'Chrome yoki Edge’da manzil qatorining o‘ng tomonidagi o‘rnatish belgisini bosing.', linux: 'Chrome’da manzil qatorining o‘ng tomonidagi o‘rnatish belgisini bosing.' };
-const installed = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const DESK = /Electron\//.test(navigator.userAgent);
+const installed = () => DESK || matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let prompt_; addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt_ = e; }); addEventListener('appinstalled', () => { prompt_ = null; toast('O‘rnatildi', 'HIDAYAH endi ilovalaringiz orasida.'); });
 async function install() { if (prompt_) { prompt_.prompt(); await prompt_.userChoice; prompt_ = null; return; } dlg.innerHTML = `<div class="stack"><h2>${DEVN[device()]} uchun o‘rnatish</h2><p>${HOW[device()]}</p><div><button class="pri" data-a="close">Tushunarli</button></div></div>`; dlg.showModal(); }
 

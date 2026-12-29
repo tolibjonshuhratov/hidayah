@@ -1,0 +1,49 @@
+name: Windows va Mac dasturi
+on:
+  push: { branches: [main], paths: ['desktop/**', '.github/workflows/desktop.yml'] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - { os: windows-latest, cmd: win, file: HIDAYAH-Windows.exe }
+          - { os: macos-latest, cmd: mac, file: HIDAYAH-Mac.dmg }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    defaults: { run: { working-directory: desktop } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npm run ${{ matrix.cmd }}
+        env: { CSC_IDENTITY_AUTO_DISCOVERY: 'false' }
+      - name: Windows'da ochib ko'rish
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath dist/win-unpacked/HIDAYAH.exe -ArgumentList '--smoke' -PassThru
+          if (-not $p.WaitForExit(90000)) { $p.Kill(); throw 'ochilmadi' }
+          if ($p.ExitCode -ne 0) { throw "kod $($p.ExitCode)" }
+      - name: Mac'da ochib ko'rish
+        if: runner.os == 'macOS'
+        run: |
+          codesign --verify --deep --strict dist/mac-universal/HIDAYAH.app
+          perl -e 'alarm 90; exec @ARGV' dist/mac-universal/HIDAYAH.app/Contents/MacOS/HIDAYAH --smoke
+      - uses: actions/upload-artifact@v4
+        with: { name: '${{ matrix.file }}', path: 'desktop/dist/${{ matrix.file }}', if-no-files-found: error }
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: '${{ github.token }}', GH_REPO: '${{ github.repository }}' }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v4
+        with: { path: out, merge-multiple: true }
+      - run: |
+          v=v$(node -p "require('./desktop/package.json').version")
+          gh release view "$v" >/dev/null 2>&1 || gh release create "$v" --target "$GITHUB_SHA" --title "HIDAYAH $v" --notes "Windows va Mac uchun HIDAYAH"
+          gh release upload "$v" out/* --clobber

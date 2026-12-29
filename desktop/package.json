@@ -1,0 +1,43 @@
+{
+  "name": "hidayah-desktop",
+  "productName": "HIDAYAH",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HIDAYAH: namoz vaqtlari, kun tartibi va Qur'on",
+  "author": "HIDAYAH",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "win": "electron-builder --win --x64 --publish never",
+    "mac": "electron-builder --mac --universal --publish never"
+  },
+  "build": {
+    "appId": "uz.hidayah.app",
+    "files": [
+      "main.js",
+      "offline.html",
+      "icon.png",
+      "tray.png"
+    ],
+    "icon": "icon.png",
+    "win": {
+      "target": "nsis",
+      "artifactName": "HIDAYAH-Windows.exe"
+    },
+    "nsis": {
+      "oneClick": true
+    },
+    "mac": {
+      "target": "dmg",
+      "category": "public.app-category.lifestyle",
+      "artifactName": "HIDAYAH-Mac.dmg",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "gatekeeperAssess": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  }
+}
