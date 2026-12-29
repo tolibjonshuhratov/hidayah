@@ -39,6 +39,12 @@ async function refresh() {
 }
 const theme = () => { const t = S().theme; t === 'auto' ? document.documentElement.removeAttribute('data-theme') : document.documentElement.dataset.theme = t; };
 
+/* Parol qurilmadan chiqmaydi: undan hosil qilingan kalit yuboriladi. */
+async function passKey(name, pass) {
+  const e = new TextEncoder(), k = await crypto.subtle.importKey('raw', e.encode(pass), 'PBKDF2', false, ['deriveBits']);
+  const b = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: e.encode('hidayah:' + name.trim().toLowerCase()) }, k, 256);
+  return btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
 /* ---- ogohlantirish ---- */
 let reg = null, sub = null;
 async function pushState() { if (sub) await api('POST', '/api/push', { sub: sub.toJSON(), state: Object.fromEntries(Object.entries(st).filter(([k]) => /^(set|task:|done:)/.test(k))) }); }
@@ -238,7 +244,7 @@ document.addEventListener('change', e => {
 });
 document.addEventListener('submit', async e => {
   if (e.target.id === 'qs') { e.preventDefault(); return search($('#q').value); } if (e.target.id !== 'auth') return; e.preventDefault(); const er = $('#aerr'); er.hidden = true;
-  try { const r = await api('POST', '/api/' + (e.submitter?.value || 'login'), { name: $('#aname').value, pass: $('#apass').value }); user = r.user; keep('user', user); document.activeElement?.blur(); await sync(); render(); toast('Xush kelibsiz', user); } catch (x) { er.textContent = x.status ? x.message : 'Serverga ulanib bo‘lmadi. Internetni tekshiring.'; er.hidden = false; }
+  try { const r = await api('POST', '/api/' + (e.submitter?.value || 'login'), { name: $('#aname').value, key: await passKey($('#aname').value, $('#apass').value) }); user = r.user; keep('user', user); document.activeElement?.blur(); await sync(); render(); toast('Xush kelibsiz', user); } catch (x) { er.textContent = x.status ? x.message : 'Serverga ulanib bo‘lmadi. Internetni tekshiring.'; er.hidden = false; }
 });
 
 /* ---- boshlash ---- */
@@ -246,7 +252,7 @@ document.addEventListener('submit', async e => {
   theme(); try { IDX = await data('index'); } catch {} await render();
   setInterval(() => { minute(); const c = $('#count'); if (c) c.textContent = left(nextP().left); }, 1000);
   await refresh(); if (view === 'bugun' || view === 'sozlama') { if (!main.contains(document.activeElement)) render(true); } sync();
-  setInterval(() => { if (!document.hidden) sync(); }, 30e3); setInterval(refresh, 15 * 6e4);
+  setInterval(() => { if (!document.hidden) sync(); }, 60e3); setInterval(refresh, 15 * 6e4);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh().then(() => { if (view === 'bugun') render(true); }); sync(); reg?.update().catch(() => {}); } });
   if ('serviceWorker' in navigator) {
     let had = !!navigator.serviceWorker.controller; let fresh = false; const swap = () => { if (fresh && audio.paused && !dlg.open && !/INPUT|SELECT/.test(document.activeElement?.tagName)) location.reload(); };

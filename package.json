@@ -1,1 +1,23 @@
-{"name":"hidayah","version":"1.0.0","private":true,"description":"HIDAYAH: namoz vaqtlari, kun tartibi va Qur'on","main":"server.js","scripts":{"start":"node server.js","test":"node --test"},"engines":{"node":">=22.13"},"dependencies":{"adhan":"^4.4.6","web-push":"^3.6.7"}}
+{
+  "name": "hidayah",
+  "version": "1.0.0",
+  "private": true,
+  "description": "HIDAYAH: namoz vaqtlari, kun tartibi va Qur'on",
+  "main": "worker/index.js",
+  "scripts": {
+    "dev": "wrangler dev --port 3000",
+    "build": "node tools/build-site.js",
+    "deploy": "wrangler deploy",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "dependencies": {
+    "adhan": "^4.4.6"
+  },
+  "devDependencies": {
+    "http_ece": "^1.2.3",
+    "wrangler": "^4.177.0"
+  }
+}

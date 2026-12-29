@@ -1,4 +1,4 @@
-const test = require('node:test'), assert = require('node:assert'), C = require('../public/core.js'), tg = require('../telegram.js');
+const test = require('node:test'), assert = require('node:assert'), C = require('../public/core.js'), tg = require('../worker/telegram.js');
 const set = C.settings({});
 test('Toshkent vaqtlari tartibli va mantiqli', () => { for (const d of ['2026-06-21', '2026-12-29', '2027-03-21']) { const { t } = C.times(set, d); C.PR.reduce((a, k) => (assert(t[k] > a, d + k), t[k]), 0); } });
 test('namozga tushgan ish keyinga suriladi', () => { const t = { bomdod: 380, peshin: 750, asr: 900, shom: 1020, xufton: 1100 }; assert.deepEqual(C.slot(740, 30, t, 20), { start: 770, hit: 'peshin' }); assert.deepEqual(C.slot(770, 60, t, 20), { start: 770, hit: null }); assert.equal(C.slot(1010, 70, t, 20).start, 1120); });

@@ -1,5 +1,5 @@
 /* @namoz_vaqti kanalining ochiq veb-sahifasidan namoz vaqtlarini o'qiydi. */
-const { PR, mins, addDays, CITIES } = require('./public/core.js');
+const { PR, mins, addDays, CITIES } = require('../public/core.js');
 const URL_ = 'https://t.me/s/namoz_vaqti';
 const WORDS = {
   bomdod: /bomdod|бомдод|tong|тонг|saharlik|саҳарлик/i, quyosh: /quyosh|қуёш|куёш/i,
