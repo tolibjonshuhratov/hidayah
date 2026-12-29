@@ -33,7 +33,13 @@ jobs:
           codesign --verify --deep --strict dist/mac-universal/HIDAYAH.app
           perl -e 'alarm 90; exec @ARGV' dist/mac-universal/HIDAYAH.app/Contents/MacOS/HIDAYAH --smoke
       - uses: actions/upload-artifact@v4
-        with: { name: '${{ matrix.file }}', path: 'desktop/dist/${{ matrix.file }}', if-no-files-found: error }
+        with:
+          name: ${{ matrix.file }}
+          if-no-files-found: error
+          path: |
+            desktop/dist/${{ matrix.file }}
+            desktop/dist/latest.yml
+            desktop/dist/${{ matrix.file }}.blockmap
   release:
     needs: build
     runs-on: ubuntu-latest

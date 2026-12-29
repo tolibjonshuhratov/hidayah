@@ -78,18 +78,32 @@
       return { ...x, start: r.start, moved: r.hit };
     }).sort((a, b) => a.start - b.start);
   }
+  /* Hijriy sana (Ummul-Quro). Rasmiy e'lon bir kunga farq qilishi mumkin, shuning uchun shift bor. */
+  let hf;
+  function hijri(ymd) {
+    hf ||= new Intl.DateTimeFormat('en-u-ca-islamic-umalqura-nu-latn', { day: 'numeric', month: 'numeric', year: 'numeric', timeZone: 'UTC' });
+    const p = {}; for (const x of hf.formatToParts(new Date(utc(ymd)))) p[x.type] = parseInt(x.value); return { y: p.year, m: p.month, d: p.day };
+  }
+  const roza = (ymd, shift = 0) => { const h = hijri(addDays(ymd, -shift)); return h.m === 9 ? h.d : 0; };
+  /* Hozirgi yoki kelasi Ramazon: birinchi kuni, uzunligi, bugun nechanchi kuni (0 = hali emas). */
+  function ramazon(ymd, shift = 0) {
+    const n = roza(ymd, shift); let a = n ? addDays(ymd, 1 - n) : ymd; if (!n) while (!roza(a, shift)) a = addDays(a, 1);
+    return { start: a, len: roza(addDays(a, 29), shift) === 30 ? 30 : 29, n, y: hijri(addDays(a, -shift)).y };
+  }
   function events(tasks, ymd, set, official, done) {
     const { t } = times(set, ymd, official), out = [];
-    for (const k of FARZ) if (set.notify[k] && t[k] !== undefined) {
-      if (set.before) out.push({ min: t[k] - set.before, tag: `${ymd}-${k}-b`, title: `${NAMES[k]}ga ${set.before} daqiqa qoldi`, body: `Namoz vaqti ${hm(t[k])}`, url: '/#bugun' });
-      out.push({ min: t[k], tag: `${ymd}-${k}`, title: `${NAMES[k]} vaqti kirdi`, body: `${place(set).name}, ${hm(t[k])}`, url: '/#bugun' });
+    const rz = set.roza ? roza(ymd, set.shift) : 0;
+    if (rz && t.bomdod !== undefined) out.push({ min: Math.max(0, t.bomdod - set.sahar), tag: `${ymd}-sahar`, title: `Saharlikka ${set.sahar} daqiqa qoldi`, body: `Og‘iz yopish vaqti ${hm(t.bomdod)}`, url: '/#ramazon' });
+    for (const k of FARZ) if (t[k] !== undefined && (set.notify[k] || set.azan[k] || rz && k === 'shom')) {
+      if (set.before && set.notify[k]) out.push({ min: t[k] - set.before, tag: `${ymd}-${k}-b`, title: `${NAMES[k]}ga ${set.before} daqiqa qoldi`, body: `Namoz vaqti ${hm(t[k])}`, url: '/#bugun' });
+      out.push({ min: t[k], tag: `${ymd}-${k}`, ...(set.azan[k] && { azan: k }), title: rz && k === 'shom' ? 'Iftor vaqti kirdi' : `${NAMES[k]} vaqti kirdi`, body: `${place(set).name}, ${hm(t[k])}`, url: '/#bugun' });
     }
     for (const x of day(tasks, ymd, set, official)) if (x.remind >= 0 && !(done && done(x.id, ymd)))
       out.push({ min: Math.max(0, x.start - x.remind), tag: `${ymd}-${x.id}`, title: x.title, body: x.remind ? `${hm(x.start)} da boshlanadi` : 'Vaqti bo‘ldi', url: '/#jadval' });
     return out;
   }
-  const DEFAULTS = { city: 'toshkent', gps: null, notify: { bomdod: true, peshin: true, asr: true, shom: true, xufton: true }, before: 10, gap: 20, theme: 'auto', script: 'lotin', trans: 'm', ar: true, izoh: false, size: 30 };
-  const settings = s => ({ ...DEFAULTS, ...s, notify: { ...DEFAULTS.notify, ...(s && s.notify) } });
+  const DEFAULTS = { city: 'toshkent', gps: null, notify: { bomdod: true, peshin: true, asr: true, shom: true, xufton: true }, before: 10, gap: 20, theme: 'auto', script: 'lotin', trans: 'm', ar: true, izoh: false, size: 30, azan: {}, ovoz: 1, baland: .8, roza: true, sahar: 45, shift: 0, follow: true };
+  const settings = s => ({ ...DEFAULTS, ...s, notify: { ...DEFAULTS.notify, ...(s && s.notify) }, azan: { ...(s && s.azan) } });
   /* Har bir kalit bo'yicha oxirgi yozuv ustun: {kalit:{v,t}} */
   function merge(a, b) { let ch = false; for (const k in b) if (!a[k] || b[k].t > a[k].t) { a[k] = b[k]; ch = true; } return ch; }
   const tasksOf = st => Object.keys(st).filter(k => k.startsWith('task:') && st[k].v).map(k => st[k].v);
@@ -97,5 +111,5 @@
     const r = Math.PI / 180, la = lat * r, lk = 21.4225 * r, dl = (39.8262 - lon) * r;
     return (Math.atan2(Math.sin(dl), Math.cos(la) * Math.tan(lk) - Math.sin(la) * Math.cos(dl)) / r + 360) % 360;
   }
-  return { PR, NAMES, FARZ, CITIES, pad, hm, mins, parse, addDays, weekday, wall, place, calc, times, occurs, slot, day, events, settings, merge, tasksOf, qibla };
+  return { PR, NAMES, FARZ, CITIES, pad, hm, mins, parse, addDays, weekday, wall, place, calc, times, occurs, slot, day, hijri, roza, ramazon, events, settings, merge, tasksOf, qibla };
 });

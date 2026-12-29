@@ -1,7 +1,7 @@
 {
   "name": "hidayah-desktop",
   "productName": "HIDAYAH",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
   "description": "HIDAYAH: namoz vaqtlari, kun tartibi va Qur'on",
   "author": "HIDAYAH",
@@ -33,11 +33,24 @@
       "artifactName": "HIDAYAH-Mac.dmg",
       "identity": "-",
       "hardenedRuntime": false,
-      "gatekeeperAssess": false
-    }
+      "gatekeeperAssess": false,
+      "extendInfo": {
+        "NSMicrophoneUsageDescription": "Tilovatingizni tekshirish uchun mikrofon kerak."
+      }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "tolibjonshuhratov",
+        "repo": "hidayah"
+      }
+    ]
   },
   "devDependencies": {
     "electron": "^45.8.2",
     "electron-builder": "^26.18.0"
+  },
+  "dependencies": {
+    "electron-updater": "^6.6.2"
   }
 }

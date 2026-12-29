@@ -9,6 +9,7 @@ const SCHEMA = [
   `CREATE TABLE IF NOT EXISTS subs(endpoint TEXT PRIMARY KEY, sub TEXT NOT NULL, user INTEGER, state TEXT NOT NULL DEFAULT '{}')`,
   `CREATE TABLE IF NOT EXISTS times(ymd TEXT, city TEXT, t TEXT NOT NULL, PRIMARY KEY(ymd, city))`,
   `CREATE TABLE IF NOT EXISTS hits(k TEXT PRIMARY KEY, n INTEGER NOT NULL, at INTEGER NOT NULL)`,
+  `CREATE TABLE IF NOT EXISTS recov(user INTEGER PRIMARY KEY, salt TEXT NOT NULL, hash TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS kv(k TEXT PRIMARY KEY, v TEXT NOT NULL)`
 ];
 let ready;
@@ -44,7 +45,7 @@ function creds(b) {
   if (!/^[\w-]{43}$/.test(key)) throw err(400, 'So‘rov noto‘g‘ri');
   return { name, key };
 }
-const KEY = /^(set|last|audio|tasbeh|like:[\d:]{1,8}|task:[\w-]{1,40}|done:[\w-]{1,40}:\d{4}-\d\d-\d\d)$/;
+const KEY = /^(set|last|audio|tasbeh|like:[\d:]{1,8}|ism:\d{1,2}|roza:\d{4}-\d\d-\d\d|task:[\w-]{1,40}|done:[\w-]{1,40}:\d{4}-\d\d-\d\d)$/;
 export function clean(st) {
   const out = {}, max = Date.now() + 6e4;
   if (!st || typeof st !== 'object') return out;
@@ -89,6 +90,27 @@ const API = {
       await db.prepare('UPDATE users SET state=? WHERE id=?').bind(s, u.id).run();
     }
     return { body: { state: st } };
+  },
+  /* Tiklash kodi: faqat kirgan odam yangilaydi. Serverda kodning o'zi emas, undan olingan kalitning xeshi turadi. */
+  'POST /api/recovery': async (req, db, b) => {
+    const u = await userOf(req, db); if (!u) throw err(401, 'Kirilmagan');
+    if (!/^[\w-]{43}$/.test(String(b.code))) throw err(400, 'So‘rov noto‘g‘ri');
+    const salt = rnd(16); await db.prepare('INSERT INTO recov VALUES(?1,?2,?3) ON CONFLICT(user) DO UPDATE SET salt=?2,hash=?3').bind(u.id, salt, await sha(salt + b.code)).run(); return { body: {} };
+  },
+  'POST /api/reset': async (req, db, b, _, ip) => {
+    const { name, key } = creds(b), code = String(b.code || ''); await limit(db, 'l' + ip, 30); await limit(db, 'r' + name, 10);
+    const u = await db.prepare('SELECT u.id,r.salt,r.hash FROM users u JOIN recov r ON r.user=u.id WHERE u.name=?').bind(name).first();
+    if (!u || !same(await sha(u.salt + code), u.hash)) throw err(401, 'Login yoki tiklash kodi noto‘g‘ri.');
+    const salt = rnd(16); await db.batch([db.prepare('UPDATE users SET salt=?,hash=? WHERE id=?').bind(salt, await sha(salt + key), u.id), db.prepare('DELETE FROM sessions WHERE user=?').bind(u.id)]);
+    return login(db, u.id, name);
+  },
+  /* Tilovat tekshirgich uchun kunlik bepul chegara (soniyada): bir kishiga 30 daqiqa, hammaga 180 daqiqa. */
+  'POST /api/quota': async (req, db, b) => {
+    const u = await userOf(req, db); if (!u) throw err(401, 'Tekshirgich uchun hisobingizga kiring.');
+    const s = Math.min(60, Math.max(1, +b.sec || 60)), d = new Date().toISOString().slice(0, 10), use = k => db.prepare('INSERT INTO hits VALUES(?1,?2,?3) ON CONFLICT(k) DO UPDATE SET n=n+?2 RETURNING n').bind(`d${d}:${k}`, s, Date.now()).first('n');
+    if (await use('u' + u.id) > 1800) throw err(429, 'Bugungi 30 daqiqalik chegara tugadi. Ertaga davom eting.');
+    if (await use('*') > 10800) throw err(429, 'Bugungi umumiy bepul chegara tugadi. Ertaga davom eting.');
+    return { body: {} };
   },
   'POST /api/push': async (req, db, b) => {
     const s = b.sub; if (!s || !PUSH.test(s.endpoint || '') || s.endpoint.length > 1000) throw err(400, 'Obuna noto‘g‘ri');
@@ -144,7 +166,17 @@ export class Store {
   fetch(req) { const u = new URL(req.url); return u.pathname === '/tick' ? minute(this.db, +u.searchParams.get('t')).then(() => new Response('ok')) : handle(req, this.db); }
 }
 const store = env => env.STORE.get(env.STORE.idFromName('asosiy'));
+/* Ovoz bazaga ham, faylga ham yozilmaydi: matnga aylantirilib, matni qaytariladi. */
+async function listen(req, env) {
+  if (req.method !== 'POST' || !/^application\/json/.test(req.headers.get('content-type') || '')) return reply({ error: 'So‘rov noto‘g‘ri' }, 400);
+  const t = await req.text(); if (t.length > 2e6) return reply({ error: 'Juda katta' }, 413);
+  let audio; try { ({ audio } = JSON.parse(t)); } catch {} if (typeof audio !== 'string' || !/^UklGR/.test(audio)) return reply({ error: 'So‘rov noto‘g‘ri' }, 400);
+  const q = await store(env).fetch(new Request(new URL('/api/quota', req.url), { method: 'POST', headers: { cookie: req.headers.get('cookie') || '', 'content-type': 'application/json' }, body: JSON.stringify({ sec: Math.ceil(audio.length * .75 / 32000) }) }));
+  if (!q.ok) return q;
+  try { return reply({ text: (await env.AI.run('@cf/openai/whisper-large-v3-turbo', { audio, language: 'ar', task: 'transcribe' })).text || '' }); }
+  catch (e) { console.error('ovoz', e.message); return reply({ error: 'Ovozni tanish xizmati hozir javob bermadi.' }, 503); }
+}
 export default {
-  fetch: (req, env) => new URL(req.url).pathname.startsWith('/api/') ? store(env).fetch(req) : env.ASSETS.fetch(req),
+  fetch: (req, env) => new URL(req.url).pathname === '/api/listen' ? listen(req, env) : new URL(req.url).pathname.startsWith('/api/') ? store(env).fetch(req) : env.ASSETS.fetch(req),
   scheduled: (ev, env) => store(env).fetch('https://ichki/tick?t=' + ev.scheduledTime)
 };
